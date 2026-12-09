@@ -1,63 +1,72 @@
 
 import java.io.*;
 import java.net.*;
-import java.util.*;
+import java.util.Scanner;
 
-public class Sender {
+public class Sender{
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
 
-        System.out.print("Enter message: ");
-        String msg = sc.nextLine();
+        Socket s = new Socket("127.0.0.1", 5000);
 
-        String binary = "";
-        for (char c : msg.toCharArray())
-            binary += String.format("%8s",
-                Integer.toBinaryString(c)).replace(' ', '0');
-
-        System.out.println("Binary: " + binary);
-
-        Socket s = new Socket("localhost", 5000);
+        // Wait for ACK for maximum 5 seconds
+        s.setSoTimeout(5000);
 
         BufferedReader in = new BufferedReader(
             new InputStreamReader(s.getInputStream()));
-        PrintWriter out = new PrintWriter(s.getOutputStream(), true);
 
-        s.setSoTimeout(3000);
+        PrintWriter out = new PrintWriter(
+            s.getOutputStream(), true);
 
-        int seq = 0;
+        int bit = 0;
 
-        for (int i = 0; i < binary.length(); i++) {
-            String bit = "" + binary.charAt(i);
+        while (true) {
+            System.out.print("\nEnter data (END to stop): ");
+            String data = sc.nextLine();
 
-            System.out.println("\nNext bit: " + bit);
-            System.out.print("Type send: ");
-            if (!sc.nextLine().equalsIgnoreCase("send")) {
-                i--;
-                continue;
-            }
+            if (data.equalsIgnoreCase("END"))
+                break;
 
-            while (true) {
-                out.println("FRAME " + seq + " " + bit);
-                System.out.println("Sent FRAME " + seq);
+            boolean acknowledged = false;
+
+            while (!acknowledged) {
+                String frame = "ARQ:FRAME:" + bit + ":" + data;
+
+                System.out.println("\nSending: " + data);
+                System.out.println("Sequence Bit: " + bit);
+
+                out.println(frame);
 
                 try {
+                    System.out.println("Waiting for ACK...");
+
                     String ack = in.readLine();
 
-                    if (ack.equals("ACK " + seq)) {
-                        System.out.println(ack + " received");
-                        seq = 1 - seq;
-                        break;
+                    if (ack != null &&
+                        ack.equals("ARQ:ACK:" + bit)) {
+
+                        System.out.println("ACK received: " + bit);
+                        System.out.println("Frame delivered successfully.");
+
+                        acknowledged = true;
                     }
+
                 } catch (SocketTimeoutException e) {
-                    System.out.println("Timeout! Resending...");
+                    System.out.println("TIMEOUT!");
+                    System.out.println("ACK not received in 5 seconds.");
+                    System.out.println("Retransmitting same frame...");
                 }
             }
+
+            // Toggle bit only after receiving correct ACK
+            bit = 1 - bit;
         }
 
         out.println("END");
+
         System.out.println("Transmission completed.");
 
         s.close();
+        sc.close();
     }
 }

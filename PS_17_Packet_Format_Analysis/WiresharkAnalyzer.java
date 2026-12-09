@@ -1,97 +1,62 @@
-
-import java.util.*;
+import java.util.Scanner;
 
 public class WiresharkAnalyzer {
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        String hex = "";
+        Scanner scanner = new Scanner(System.in);
+        String cleanHexString = "";
 
-        System.out.println("Paste Hex Stream (type END):");
+        System.out.println("Paste the Wireshark Hex Dump below.");
+        System.out.println("Type 'END' on a new line and press Enter when finished pasting:");
 
         while (true) {
-            String s = sc.nextLine();
-            if (s.equalsIgnoreCase("END")) break;
-            hex += s.replaceAll("\\s+", "");
+            String line = scanner.nextLine().trim();
+            if (line.equalsIgnoreCase("END")) {
+                break;
+            }
+            String[] words = line.split("\\s+");
+            for (String word : words) {
+                if (word.length() == 2) {
+                    cleanHexString += word;
+                }
+            }
         }
 
-        int n = hex.length() / 2;
-        int[] p = new int[n];
-
-        for (int i = 0; i < n; i++)
-            p[i] = Integer.parseInt(hex.substring(i * 2, i * 2 + 2), 16);
-
-        if (n < 34) {
-            System.out.println("Invalid packet!");
-            return;
+        int[] packet = new int[cleanHexString.length() / 2];
+        for (int i = 0; i < packet.length; i++) {
+            packet[i] = Integer.parseInt(cleanHexString.substring(i * 2, i * 2 + 2), 16);
         }
 
-        // Ethernet Header
-        System.out.println("\n--- ETHERNET HEADER ---");
+        System.out.println("\n--- PACKET ANALYSIS---");
 
-        System.out.printf("Destination MAC: %02X:%02X:%02X:%02X:%02X:%02X\n",
-            p[0],p[1],p[2],p[3],p[4],p[5]);
+        System.out.println("\n1. ETHERNET LAYER:");
+        System.out.printf(" Destination MAC : %02X:%02X:%02X:%02X:%02X:%02X\n",
+                packet[0], packet[1], packet[2], packet[3], packet[4], packet[5]);
+        System.out.printf(" Source MAC      : %02X:%02X:%02X:%02X:%02X:%02X\n",
+                packet[6], packet[7], packet[8], packet[9], packet[10], packet[11]);
 
-        System.out.printf("Source MAC: %02X:%02X:%02X:%02X:%02X:%02X\n",
-            p[6],p[7],p[8],p[9],p[10],p[11]);
+        System.out.println("\n2. IP LAYER:");
+        System.out.printf(" Source IP       : %d.%d.%d.%d\n",
+                packet[26], packet[27], packet[28], packet[29]);
+        System.out.printf(" Destination IP  : %d.%d.%d.%d\n",
+                packet[30], packet[31], packet[32], packet[33]);
 
-        int type = (p[12] << 8) | p[13];
-        System.out.printf("EtherType: 0x%04X\n", type);
+        int protocol = packet[23];
+        System.out.println(" Protocol Number : " + protocol
+                + (protocol == 6 ? " (TCP)" : protocol == 17 ? " (UDP)" : " (Other)"));
 
-        if (type != 0x0800) {
-            System.out.println("Not an IPv4 packet!");
-            return;
-        }
+        int srcPort = (packet[34] << 8) | packet[35];
+        int destPort = (packet[36] << 8) | packet[37];
 
-        // IP Header
-        int ip = 14;
-        int ihl = (p[ip] & 15) * 4;
-        int protocol = p[ip + 9];
-
-        System.out.println("\n--- IP HEADER ---");
-
-        System.out.println("Version: " + (p[ip] >> 4));
-        System.out.println("Header Length: " + ihl);
-        System.out.println("TTL: " + p[ip + 8]);
-
-        System.out.println("Source IP: " +
-            p[ip+12]+"."+p[ip+13]+"."+p[ip+14]+"."+p[ip+15]);
-
-        System.out.println("Destination IP: " +
-            p[ip+16]+"."+p[ip+17]+"."+p[ip+18]+"."+p[ip+19]);
-
-        System.out.println("Protocol Number: " + protocol);
-
-        int t = ip + ihl;
-
-        // TCP Header
         if (protocol == 6) {
-            System.out.println("\n--- TCP HEADER ---");
-
-            System.out.println("Source Port: " + ((p[t]<<8)|p[t+1]));
-            System.out.println("Destination Port: " + ((p[t+2]<<8)|p[t+3]));
-
-            int flags = p[t+13];
-
-            System.out.println("SYN: " + ((flags & 2) != 0));
-            System.out.println("ACK: " + ((flags & 16) != 0));
-            System.out.println("FIN: " + ((flags & 1) != 0));
-            System.out.println("RST: " + ((flags & 4) != 0));
-            System.out.println("PSH: " + ((flags & 8) != 0));
+            System.out.println("\n3. TCP LAYER:");
+            System.out.println(" Source Port     : " + srcPort);
+            System.out.println(" Destination Port: " + destPort);
+        } else if (protocol == 17) {
+            System.out.println("\n3. UDP LAYER:");
+            System.out.println(" Source Port     : " + srcPort);
+            System.out.println(" Destination Port: " + destPort);
         }
 
-        // UDP Header
-        else if (protocol == 17) {
-            System.out.println("\n--- UDP HEADER ---");
-
-            System.out.println("Source Port: " + ((p[t]<<8)|p[t+1]));
-            System.out.println("Destination Port: " + ((p[t+2]<<8)|p[t+3]));
-            System.out.println("UDP Length: " + ((p[t+4]<<8)|p[t+5]));
-        }
-
-        else if (protocol == 1)
-            System.out.println("\nICMP Packet Detected");
-
-        else
-            System.out.println("\nOther Protocol");
+        scanner.close();
     }
 }

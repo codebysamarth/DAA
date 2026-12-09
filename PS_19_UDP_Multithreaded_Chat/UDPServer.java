@@ -1,44 +1,41 @@
-
 import java.net.*;
-import java.util.*;
+import java.util.ArrayList;
 
 public class UDPServer {
-    static DatagramSocket socket;
-    static Set<String> clients = new HashSet<>();
+    // A list to remember the network address (IP + Port) of every client
+    static ArrayList<SocketAddress> allClients = new ArrayList<>();
 
     public static void main(String[] args) throws Exception {
-        socket = new DatagramSocket(5000);
-        System.out.println("UDP Server Started");
+        DatagramSocket serverSocket = new DatagramSocket(5000);
+        System.out.println("UDP Group Server Started! Waiting for messages...");
+        
+        byte[] buffer = new byte[1024];
 
+        // MAIN THREAD: Continuously receive packets and broadcast them
         while (true) {
-            byte[] data = new byte[1024];
-            DatagramPacket p = new DatagramPacket(data, data.length);
-            socket.receive(p);
+            // 1. Receive incoming packet from ANY client
+            DatagramPacket receivePacket = new DatagramPacket(buffer, buffer.length);
+            serverSocket.receive(receivePacket);
 
-            String msg = new String(p.getData(), 0, p.getLength());
-            String key = p.getAddress().getHostAddress() + ":" + p.getPort();
+            String msg = new String(receivePacket.getData(), 0, receivePacket.getLength());
+            SocketAddress senderAddress = receivePacket.getSocketAddress();
 
-            new Thread(() -> {
-                try {
-                    synchronized (clients) {
-                        clients.add(key);
+            // 2. If this is a brand new person, add them to our broadcast list
+            if (!allClients.contains(senderAddress)) {
+                allClients.add(senderAddress);
+                System.out.println("--- New Client Joined: " + senderAddress + " ---");
+            }
 
-                        for (String c : clients) {
-                            if (!c.equals(key)) {
-                                String[] a = c.split(":");
-                                DatagramPacket reply = new DatagramPacket(
-                                    msg.getBytes(), msg.getBytes().length,
-                                    InetAddress.getByName(a[0]),
-                                    Integer.parseInt(a[1]));
-                                socket.send(reply);
-                            }
-                        }
-                    }
-                    System.out.println(msg);
-                } catch (Exception e) {
-                    System.out.println(e);
+            System.out.println("Received: " + msg);
+
+            // 3. BROADCAST: Send this message to EVERY client EXCEPT the sender
+            byte[] sendData = msg.getBytes();
+            for (SocketAddress clientAddr : allClients) {
+                if (!clientAddr.equals(senderAddress)) {
+                    DatagramPacket sendPacket = new DatagramPacket(sendData, sendData.length, clientAddr);
+                    serverSocket.send(sendPacket);
                 }
-            }).start();
+            }
         }
     }
 }
