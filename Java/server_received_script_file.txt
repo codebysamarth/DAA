@@ -1,0 +1,72 @@
+i want to write notes of computer network subjects, because today i have completed some part of the unit 1 so i should have to remember and revise them, because i can remember at any time, and i decided that completed each and every unit after studied okk, let's start to write notes,
+first i want to write which topics we are going to cover today.
+1.Computer network
+2.Types of computer network.
+3.Communictaion medium.
+4.Transmission configuration.
+5.Transmission modes.
+6.Transmission methods.
+7.Addressing.
+
+if any one topic is missing then i will cover later.
+
+i am going to explain 1st topic about computer network
+
+so basically what is the computer network, computer network is collection of interconnected devices such as mobile, laptop, servers and other devices that are linked together through communication channels to share data, resources and services.
+
+2.Types of CN
+
+so in network computer can share files, exchange data, can communicate each other etc.
+
+there are 5 types of the CN, PAN, LAN, CAN, MAN and WAN.
+
+these are network types cover different area, the classification is mainly based on geographical area(coverage area).
+
+i)PAN(Personal area network)
+the network is used by one person within a very small distance such as your mobile phone and bluethoot, laptop or wireless mouse
+
+ii)LAN(Local area network)
+the LAN network connects devices within small distance such as home wi-fi, office, building etc.
+
+iii)CAN(Campus area network)
+the Can connect multiple LANs within same area such as building, school, campus.
+
+iv)MAN(Metropolitan area network)
+the MAN connect networks across the city   
+
+v)WAN(wide area network)
+the WAN connect networks over the large distance such as between cities, states, or countries.
+
+
+3.Communication Model :-
+The communication model is a process that describe how the data transmitted from one device to another device i.e how to send data from sender to receiver. through the communication model.
+
+there are 5 main components of communication model source, transmitter, transmission medium, receiver and destination, DTE and DCE.
+i)source :- source is the device or user that creates a message or data. 
+ii)Transmitter :- the transmitter converts the data into signals that can travel through communication medium.
+iii)Transmission system :- the transmission system is medium through which signal travels from sender to receiver.
+iv)receiver :- the receiver received the signals and convert it back into data.
+v)destination :- the destination is the final device that receive data.
+vi)DTE : data terminal equipment and DCE :- data communication equipment
+DTE :- the device that generate and receive data
+DCE :- the device that connect the DTE and communicate network.
+
+4.transmission configuration :- it tells us how many devices are connected and how they communicate?
+
+i)point-to-point :- the one sender can communicate with only one  receiver at a time , both are used same communication link
+ii)Multiple pint :- multiple devices used same communication link.
+
+5.transmission mode :-
+i)synchronization :- the data send continuously, sender and receiver are synchronized.
+ii)Asynchronization :- the data is send only one character send at a time.
+
+5.Transmission method :-
+it tells us how data travels from one device to another device
+i)serial transmission :- in serial transmission, the data is sent one bit at a time through a signal communication line.
+
+ 
+
+
+  
+
+  
