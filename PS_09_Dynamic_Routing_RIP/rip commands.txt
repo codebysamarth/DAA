@@ -1,0 +1,464 @@
+RIP COMMANDS - CISCO PACKET TRACER PRACTICAL
+============================================
+
+TOPOLOGY IN YOUR SCREENSHOT
+---------------------------
+7 routers: Router5, Router0, Router1, Router2, Router6, Router4, Router3
+4 switches: Switch0, Switch1, Switch2, Switch3
+8 PCs: PC0 to PC7
+Routing protocol: RIPv2
+
+IMPORTANT TOPOLOGY NOTE
+-----------------------
+This file follows the ROUTER LABELS AND LAN PLACEMENT in your latest screenshot:
+- LEFT endpoint router = Router5 (LAN 1)
+- RIGHT endpoint router = Router6 (LAN 2)
+- UPPER-RIGHT Router2 = LAN 4
+- LOWER Router3 = LAN 3
+
+The earlier Word practical text had Router5 and Router6 endpoint roles reversed.
+Use this file for the topology shown in your latest screenshot. Keep the interface
+connections below exactly the same when cabling and configuring.
+
+============================================================
+STEP 1 - PHYSICAL CONNECTIONS
+============================================================
+
+ROUTER-TO-ROUTER LINKS
+Use Copper Cross-Over or Automatic cable.
+
+Router5 G0/0  <----> Router0 G0/0
+Router0 G0/1  <----> Router1 G0/0
+Router1 G0/1  <----> Router2 G0/0
+Router2 G0/1  <----> Router6 G0/0
+
+Router5 G0/1  <----> Router3 G0/0
+Router3 G0/1  <----> Router4 G0/0
+Router4 G0/1  <----> Router6 G0/1
+
+ROUTER-TO-SWITCH LINKS
+Use Copper Straight-Through.
+
+Router5 G0/2 <----> Switch0 Fa0/1   (LAN 1)
+Router6 G0/2 <----> Switch1 Fa0/1   (LAN 2)
+Router2 G0/2 <----> Switch2 Fa0/1   (LAN 4)
+Router3 G0/2 <----> Switch3 Fa0/1   (LAN 3)
+
+PC-TO-SWITCH LINKS
+Use Copper Straight-Through. Example switch port assignments:
+
+Switch0 Fa0/2 <----> PC0
+Switch0 Fa0/3 <----> PC1
+Switch0 Fa0/4 <----> PC2
+
+Switch3 Fa0/2 <----> PC3
+
+Switch2 Fa0/2 <----> PC4
+
+Switch1 Fa0/2 <----> PC5
+Switch1 Fa0/3 <----> PC6
+Switch1 Fa0/4 <----> PC7
+
+
+============================================================
+STEP 2 - IP ADDRESSING PLAN
+============================================================
+
+A. ROUTER-TO-ROUTER LINKS
+Subnet mask for every router-to-router link:
+255.255.255.252 (/30)
+
+Use easy sequential link numbering:
+Link 1 = 10.0.1.0/30
+Link 2 = 10.0.2.0/30
+Link 3 = 10.0.3.0/30
+Link 4 = 10.0.4.0/30
+Link 5 = 10.0.5.0/30
+Link 6 = 10.0.6.0/30
+Link 7 = 10.0.7.0/30
+
+Router5 G0/0 = 10.0.1.1     Router0 G0/0 = 10.0.1.2
+Router0 G0/1 = 10.0.2.1     Router1 G0/0 = 10.0.2.2
+Router1 G0/1 = 10.0.3.1     Router2 G0/0 = 10.0.3.2
+Router2 G0/1 = 10.0.4.1     Router6 G0/0 = 10.0.4.2
+Router5 G0/1 = 10.0.5.1     Router3 G0/0 = 10.0.5.2
+Router3 G0/1 = 10.0.6.1     Router4 G0/0 = 10.0.6.2
+Router4 G0/1 = 10.0.7.1     Router6 G0/1 = 10.0.7.2
+
+B. LAN ADDRESSING
+Subnet mask for every LAN:
+255.255.255.0 (/24)
+
+Router5 G0/2 = 192.168.1.1   LAN 1 - Switch0
+Router6 G0/2 = 192.168.2.1   LAN 2 - Switch1
+Router3 G0/2 = 192.168.3.1   LAN 3 - Switch3
+Router2 G0/2 = 192.168.4.1   LAN 4 - Switch2
+
+
+============================================================
+STEP 3 - CONFIGURE ROUTER5 (LEFT ROUTER / LAN 1)
+============================================================
+
+enable
+configure terminal
+hostname Router5
+
+interface gigabitEthernet 0/0
+ip address 10.0.1.1 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.5.1 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+network 192.168.1.0
+exit
+
+end
+write memory
+
+
+============================================================
+STEP 4 - CONFIGURE ROUTER0 (UPPER-LEFT ROUTER)
+============================================================
+
+enable
+configure terminal
+hostname Router0
+
+interface gigabitEthernet 0/0
+ip address 10.0.1.2 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.2.1 255.255.255.252
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+exit
+
+end
+write memory
+
+
+============================================================
+STEP 5 - CONFIGURE ROUTER1 (TOP-CENTRE ROUTER)
+============================================================
+
+enable
+configure terminal
+hostname Router1
+
+interface gigabitEthernet 0/0
+ip address 10.0.2.2 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.3.1 255.255.255.252
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+exit
+
+end
+write memory
+
+
+============================================================
+STEP 6 - CONFIGURE ROUTER2 (UPPER-RIGHT ROUTER / LAN 4)
+============================================================
+
+enable
+configure terminal
+hostname Router2
+
+interface gigabitEthernet 0/0
+ip address 10.0.3.2 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.4.1 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 192.168.4.1 255.255.255.0
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+network 192.168.4.0
+exit
+
+end
+write memory
+
+
+============================================================
+STEP 7 - CONFIGURE ROUTER6 (RIGHT ROUTER / LAN 2)
+============================================================
+
+enable
+configure terminal
+hostname Router6
+
+interface gigabitEthernet 0/0
+ip address 10.0.4.2 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.7.2 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+network 192.168.2.0
+exit
+
+end
+write memory
+
+
+============================================================
+STEP 8 - CONFIGURE ROUTER4 (LOWER-RIGHT ROUTER)
+============================================================
+
+enable
+configure terminal
+hostname Router4
+
+interface gigabitEthernet 0/0
+ip address 10.0.6.2 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.7.1 255.255.255.252
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+exit
+
+end
+write memory
+
+
+============================================================
+STEP 9 - CONFIGURE ROUTER3 (LOWER ROUTER / LAN 3)
+============================================================
+
+enable
+configure terminal
+hostname Router3
+
+interface gigabitEthernet 0/0
+ip address 10.0.5.2 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.6.1 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 192.168.3.1 255.255.255.0
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+network 192.168.3.0
+exit
+
+end
+write memory
+
+
+============================================================
+STEP 10 - CONFIGURE THE 8 PCs
+============================================================
+
+For each PC:
+Click PC > Desktop > IP Configuration > Static.
+Enter the IP address, subnet mask and default gateway.
+
+All PC subnet masks: 255.255.255.0
+
+LAN 1 - Switch0 - Gateway 192.168.1.1
+PC0  IP: 192.168.1.10   Mask: 255.255.255.0   Gateway: 192.168.1.1
+PC1  IP: 192.168.1.11   Mask: 255.255.255.0   Gateway: 192.168.1.1
+PC2  IP: 192.168.1.12   Mask: 255.255.255.0   Gateway: 192.168.1.1
+
+LAN 3 - Switch3 - Gateway 192.168.3.1
+PC3  IP: 192.168.3.10   Mask: 255.255.255.0   Gateway: 192.168.3.1
+
+LAN 4 - Switch2 - Gateway 192.168.4.1
+PC4  IP: 192.168.4.10   Mask: 255.255.255.0   Gateway: 192.168.4.1
+
+LAN 2 - Switch1 - Gateway 192.168.2.1
+PC5  IP: 192.168.2.10   Mask: 255.255.255.0   Gateway: 192.168.2.1
+PC6  IP: 192.168.2.11   Mask: 255.255.255.0   Gateway: 192.168.2.1
+PC7  IP: 192.168.2.12   Mask: 255.255.255.0   Gateway: 192.168.2.1
+
+
+============================================================
+STEP 11 - VERIFY ROUTER INTERFACES
+============================================================
+
+Run on each router:
+
+enable
+show ip interface brief
+
+All connected interfaces should show:
+Status = up
+Protocol = up
+
+If an interface says administratively down:
+
+configure terminal
+interface gigabitEthernet INTERFACE_NUMBER
+no shutdown
+end
+
+Replace INTERFACE_NUMBER with the actual interface, e.g. 0/0.
+
+
+============================================================
+STEP 12 - VERIFY RIP CONFIGURATION
+============================================================
+
+Run on each router:
+
+show ip protocols
+
+Check that:
+- Routing Protocol is "rip"
+- Send version is 2
+- Receive version is 2
+- Auto-summary is disabled
+
+Check the routing table:
+
+show ip route
+
+R = route learned through RIP
+C = directly connected route
+L = local interface route
+
+Wait a little for RIP updates if remote routes do not appear immediately.
+
+
+============================================================
+STEP 13 - TEST CONNECTIVITY
+============================================================
+
+From PC0 > Desktop > Command Prompt:
+
+ping 192.168.1.1
+ping 192.168.2.10
+ping 192.168.3.10
+ping 192.168.4.10
+
+From PC5, test back to PC0:
+
+ping 192.168.1.10
+
+Trace the path from PC0 to PC5:
+
+tracert 192.168.2.10
+
+The route may use either side of the ring depending on RIP hop count
+and the routing table. RIP selects routes using hop count.
+
+If the first ping times out, repeat it once after ARP resolution.
+
+
+============================================================
+COMMON RIP COMMANDS TO REMEMBER
+============================================================
+
+enable
+configure terminal
+interface gigabitEthernet 0/0
+ip address IP_ADDRESS SUBNET_MASK
+no shutdown
+exit
+router rip
+version 2
+no auto-summary
+network 10.0.0.0
+network 192.168.X.0
+end
+write memory
+
+For routers WITHOUT a LAN, omit:
+network 192.168.X.0
+
+Verification:
+show ip interface brief
+show ip protocols
+show ip route
+ping DESTINATION_IP
+tracert DESTINATION_IP
+
+
+============================================================
+IMPORTANT NOTES
+============================================================
+
+1. Configure each router's commands on that router only.
+2. This file uses the simplified sequential IP scheme:
+   10.0.1.1/30 through 10.0.7.2/30.
+3. Router-to-router links use mask 255.255.255.252.
+4. LANs use mask 255.255.255.0.
+5. RIP version 2 is enabled on all seven routers.
+6. All routers advertise the 10.0.0.0 network.
+7. Only routers with a LAN advertise their 192.168.X.0 LAN.
+8. This file is adapted to the router labels and LAN placement in
+   your latest screenshot. It is not a verbatim copy of the earlier
+   Word document's endpoint-router labels or original IP addresses.
+9. Save the Packet Tracer project after successful testing.
+
+END OF RIP PRACTICAL

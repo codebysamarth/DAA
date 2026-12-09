@@ -1,0 +1,384 @@
+OSPF COMMANDS - CISCO PACKET TRACER PRACTICAL
+================================================
+
+TOPOLOGY
+--------
+4 routers: R0, R1, R2, R3
+4 switches: Switch0, Switch1, Switch2, Switch3
+12 PCs: PC0 to PC11
+OSPF version: OSPFv2
+OSPF process ID: 1
+OSPF area: 0
+
+PHYSICAL CONNECTIONS
+--------------------
+Router-to-router links (use the interfaces shown):
+
+R0 G0/1  <---->  R1 G0/0
+R1 G0/1  <---->  R2 G0/0
+R2 G0/1  <---->  R3 G0/1
+R3 G0/2  <---->  R0 G0/2
+
+Router-to-switch links:
+
+R0 G0/0  <---->  Switch0 Fa0/1
+R1 G0/2  <---->  Switch3 Fa0/1
+R2 G0/2  <---->  Switch2 Fa0/1
+R3 G0/0  <---->  Switch1 Fa0/1
+
+PC-to-switch links (one possible port assignment):
+
+Switch0 Fa0/2 <----> PC0
+Switch0 Fa0/3 <----> PC1
+Switch0 Fa0/4 <----> PC2
+
+Switch1 Fa0/2 <----> PC3
+Switch1 Fa0/3 <----> PC4
+Switch1 Fa0/4 <----> PC5
+
+Switch3 Fa0/2 <----> PC6
+Switch3 Fa0/3 <----> PC7
+Switch3 Fa0/4 <----> PC8
+
+Switch2 Fa0/2 <----> PC9
+Switch2 Fa0/3 <----> PC10
+Switch2 Fa0/4 <----> PC11
+
+IP ADDRESSING - ROUTER INTERFACES
+---------------------------------
+
+Router-to-router links: subnet mask 255.255.255.252 (/30)
+
+R0 G0/1 = 10.0.1.1/30       connects to R1 G0/0 = 10.0.1.2/30
+R1 G0/1 = 10.0.2.1/30       connects to R2 G0/0 = 10.0.2.2/30
+R2 G0/1 = 10.0.3.1/30       connects to R3 G0/1 = 10.0.3.2/30
+R3 G0/2 = 10.0.4.1/30       connects to R0 G0/2 = 10.0.4.2/30
+
+LAN interfaces: subnet mask 255.255.255.0 (/24)
+
+R0 G0/0 = 192.168.1.1/24    LAN 1
+R1 G0/2 = 192.168.2.1/24    LAN 2
+R2 G0/2 = 192.168.3.1/24    LAN 3
+R3 G0/0 = 192.168.4.1/24    LAN 4
+
+OSPF INTERFACE COSTS
+--------------------
+R0 G0/1 = cost 10
+R1 G0/0 = cost 10
+R1 G0/1 = cost 10
+R2 G0/0 = cost 10
+R2 G0/1 = cost 10
+R3 G0/1 = cost 10
+R3 G0/2 = cost 20
+R0 G0/2 = cost 20
+
+IMPORTANT:
+The OSPF cost is configured on both ends of each router-to-router link,
+as shown above. LAN-facing interfaces use the default cost.
+
+================================================
+STEP 1 - CONFIGURE ROUTER R0
+================================================
+
+enable
+configure terminal
+hostname R0
+
+interface gigabitEthernet 0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.1.1 255.255.255.252
+ip ospf cost 10
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.4.2 255.255.255.252
+ip ospf cost 20
+no shutdown
+exit
+
+router ospf 1
+network 192.168.1.0 0.0.0.255 area 0
+network 10.0.1.0 0.0.0.3 area 0
+network 10.0.4.0 0.0.0.3 area 0
+end
+write memory
+
+
+================================================
+STEP 2 - CONFIGURE ROUTER R1
+================================================
+
+enable
+configure terminal
+hostname R1
+
+interface gigabitEthernet 0/0
+ip address 10.0.1.2 255.255.255.252
+ip ospf cost 10
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.2.1 255.255.255.252
+ip ospf cost 10
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+
+router ospf 1
+network 10.0.1.0 0.0.0.3 area 0
+network 10.0.2.0 0.0.0.3 area 0
+network 192.168.2.0 0.0.0.255 area 0
+end
+write memory
+
+
+================================================
+STEP 3 - CONFIGURE ROUTER R2
+================================================
+
+enable
+configure terminal
+hostname R2
+
+interface gigabitEthernet 0/0
+ip address 10.0.2.2 255.255.255.252
+ip ospf cost 10
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.3.1 255.255.255.252
+ip ospf cost 10
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 192.168.3.1 255.255.255.0
+no shutdown
+exit
+
+router ospf 1
+network 10.0.2.0 0.0.0.3 area 0
+network 10.0.3.0 0.0.0.3 area 0
+network 192.168.3.0 0.0.0.255 area 0
+end
+write memory
+
+
+================================================
+STEP 4 - CONFIGURE ROUTER R3
+================================================
+
+enable
+configure terminal
+hostname R3
+
+interface gigabitEthernet 0/0
+ip address 192.168.4.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.3.2 255.255.255.252
+ip ospf cost 10
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.4.1 255.255.255.252
+ip ospf cost 20
+no shutdown
+exit
+
+router ospf 1
+network 192.168.4.0 0.0.0.255 area 0
+network 10.0.3.0 0.0.0.3 area 0
+network 10.0.4.0 0.0.0.3 area 0
+end
+write memory
+
+
+================================================
+STEP 5 - CONFIGURE ALL 12 PCs
+================================================
+
+For each PC:
+Click PC > Desktop > IP Configuration > Static.
+Enter IP Address, Subnet Mask and Default Gateway.
+
+All PC subnet masks: 255.255.255.0
+
+LAN 1 - PCs connected to Switch0 - gateway 192.168.1.1
+PC0  IP: 192.168.1.10   Mask: 255.255.255.0   Gateway: 192.168.1.1
+PC1  IP: 192.168.1.11   Mask: 255.255.255.0   Gateway: 192.168.1.1
+PC2  IP: 192.168.1.12   Mask: 255.255.255.0   Gateway: 192.168.1.1
+
+LAN 4 - PCs connected to Switch1 - gateway 192.168.4.1
+PC3  IP: 192.168.4.10   Mask: 255.255.255.0   Gateway: 192.168.4.1
+PC4  IP: 192.168.4.11   Mask: 255.255.255.0   Gateway: 192.168.4.1
+PC5  IP: 192.168.4.12   Mask: 255.255.255.0   Gateway: 192.168.4.1
+
+LAN 2 - PCs connected to Switch3 - gateway 192.168.2.1
+PC6  IP: 192.168.2.10   Mask: 255.255.255.0   Gateway: 192.168.2.1
+PC7  IP: 192.168.2.11   Mask: 255.255.255.0   Gateway: 192.168.2.1
+PC8  IP: 192.168.2.12   Mask: 255.255.255.0   Gateway: 192.168.2.1
+
+LAN 3 - PCs connected to Switch2 - gateway 192.168.3.1
+PC9  IP: 192.168.3.10   Mask: 255.255.255.0   Gateway: 192.168.3.1
+PC10 IP: 192.168.3.11   Mask: 255.255.255.0   Gateway: 192.168.3.1
+PC11 IP: 192.168.3.12   Mask: 255.255.255.0   Gateway: 192.168.3.1
+
+
+================================================
+STEP 6 - VERIFY ROUTER INTERFACES
+================================================
+
+Run on each router:
+
+enable
+show ip interface brief
+
+Check that configured and connected interfaces show:
+Status = up
+Protocol = up
+
+If an interface is administratively down:
+configure terminal
+interface gigabitEthernet INTERFACE_NUMBER
+no shutdown
+end
+
+
+================================================
+STEP 7 - VERIFY OSPF NEIGHBORS
+================================================
+
+Run on each router:
+
+show ip ospf neighbor
+
+Expected:
+Each router should form OSPF neighbor relationships with its
+two directly connected routers.
+
+R0 neighbors: R1 and R3
+R1 neighbors: R0 and R2
+R2 neighbors: R1 and R3
+R3 neighbors: R2 and R0
+
+
+================================================
+STEP 8 - VERIFY ROUTING TABLE AND OSPF
+================================================
+
+Run on each router:
+
+show ip route
+show ip ospf interface brief
+show running-config
+
+In the routing table:
+C = directly connected route
+L = local interface route
+O = route learned through OSPF
+
+
+================================================
+STEP 9 - TEST CONNECTIVITY FROM PC0
+================================================
+
+Open PC0 > Desktop > Command Prompt.
+
+ping 192.168.1.1
+ping 192.168.2.10
+ping 192.168.3.10
+ping 192.168.4.10
+
+Trace the route to LAN 3:
+
+tracert 192.168.3.10
+
+Expected preferred path:
+PC0 -> R0 -> R1 -> R2 -> PC9
+
+If the first ping times out, repeat it once after ARP resolution.
+
+
+================================================
+STEP 10 - OSPF COST DEMONSTRATION
+================================================
+
+The preferred route from R0 to LAN 3 should be through R1:
+
+R0 -> R1 -> R2
+Cost = 10 + 10 = 20
+
+Alternative route:
+
+R0 -> R3 -> R2
+Cost = 20 + 10 = 30
+
+Therefore, OSPF should prefer the route through R1.
+
+
+================================================
+STEP 11 - OSPF FAILOVER DEMONSTRATION
+================================================
+
+On R0, shut down the R0-R1 link:
+
+enable
+configure terminal
+interface gigabitEthernet 0/1
+shutdown
+end
+
+Wait for OSPF to converge.
+
+Check the updated route:
+
+show ip route 192.168.3.0
+
+Test from PC0:
+
+ping 192.168.3.10
+
+Traffic should use the alternate path through R3.
+
+RESTORE THE LINK AFTER THE DEMONSTRATION:
+
+configure terminal
+interface gigabitEthernet 0/1
+no shutdown
+end
+
+Wait for OSPF to converge again.
+
+
+================================================
+IMPORTANT NOTES
+================================================
+
+1. Configure each router separately. Do not paste all four router
+   configurations into one router.
+2. Router commands go in the router CLI.
+3. PC IP addresses are entered through Desktop > IP Configuration.
+4. Use the exact router interface connections listed at the top.
+5. Router-to-router links use /30 mask:
+   255.255.255.252
+6. LANs use /24 mask:
+   255.255.255.0
+7. OSPF process ID = 1 and Area = 0.
+8. Save the Packet Tracer project after successful testing.
+
+END OF OSPF PRACTICAL

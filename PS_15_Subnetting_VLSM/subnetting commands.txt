@@ -1,0 +1,387 @@
+SUBNETTING COMMANDS - CISCO PACKET TRACER PRACTICAL
+====================================================
+
+EXPERIMENT
+----------
+Implement Subnetting and Test IP Addressing Schemes using Packet Tracer.
+
+TOPOLOGY IN YOUR SCREENSHOT
+---------------------------
+3 routers: Router0, Router1, Router2
+3 switches: Switch0, Switch1, Switch2
+6 PCs: PC0 to PC5
+
+Layout:
+LAN 1 -- Router0 -- Router1 -- Router2 -- LAN 3
+                       |
+                      LAN 2
+
+This practical divides 192.168.1.0/24 using VLSM:
+- Three LAN subnets: /26
+- Two point-to-point WAN links: /30
+
+====================================================
+STEP 1 - PHYSICAL CONNECTIONS
+====================================================
+
+Use Copper Straight-Through for router-to-switch and PC-to-switch links.
+Use Copper Cross-Over or Automatic for router-to-router links.
+
+ROUTER-TO-ROUTER:
+Router0 G0/1 <----> Router1 G0/0
+Router1 G0/1 <----> Router2 G0/0
+
+ROUTER-TO-SWITCH:
+Router0 G0/0 <----> Switch0 Fa0/1
+Router1 G0/2 <----> Switch1 Fa0/1
+Router2 G0/1 <----> Switch2 Fa0/1
+
+PC-TO-SWITCH:
+Switch0 Fa0/2 <----> PC0
+Switch0 Fa0/3 <----> PC1
+
+Switch1 Fa0/2 <----> PC2
+Switch1 Fa0/3 <----> PC3
+
+Switch2 Fa0/2 <----> PC4
+Switch2 Fa0/3 <----> PC5
+
+NOTE:
+The screenshot does not show interface labels. The interface mapping above
+is a consistent suggested mapping for 2911 routers. If your cables are
+connected to different GigabitEthernet ports, use the actual port numbers
+in the router commands below.
+
+
+====================================================
+STEP 2 - VLSM SUBNETTING TABLE
+====================================================
+
+Original network: 192.168.1.0/24
+
+LAN 1:
+Network address:    192.168.1.0/26
+Subnet mask:        255.255.255.192
+Usable host range:  192.168.1.1 - 192.168.1.62
+Broadcast address:  192.168.1.63
+
+LAN 2:
+Network address:    192.168.1.64/26
+Subnet mask:        255.255.255.192
+Usable host range:  192.168.1.65 - 192.168.1.126
+Broadcast address:  192.168.1.127
+
+LAN 3:
+Network address:    192.168.1.128/26
+Subnet mask:        255.255.255.192
+Usable host range:  192.168.1.129 - 192.168.1.190
+Broadcast address:  192.168.1.191
+
+WAN LINK 1 (Router0 - Router1):
+Network address:    192.168.1.192/30
+Subnet mask:        255.255.255.252
+Usable host range:  192.168.1.193 - 192.168.1.194
+Broadcast address:  192.168.1.195
+
+WAN LINK 2 (Router1 - Router2):
+Network address:    192.168.1.196/30
+Subnet mask:        255.255.255.252
+Usable host range:  192.168.1.197 - 192.168.1.198
+Broadcast address:  192.168.1.199
+
+MEMORY TRICK:
+- /26 mask = 255.255.255.192; block size = 64
+- /30 mask = 255.255.255.252; block size = 4
+- LAN gateway uses the first usable IP in each LAN.
+
+
+====================================================
+STEP 3 - IP ADDRESS ASSIGNMENT
+====================================================
+
+ROUTER0:
+G0/0 (LAN 1) = 192.168.1.1 /26
+G0/1 (WAN 1) = 192.168.1.193 /30
+
+ROUTER1:
+G0/0 (WAN 1) = 192.168.1.194 /30
+G0/1 (WAN 2) = 192.168.1.197 /30
+G0/2 (LAN 2) = 192.168.1.65 /26
+
+ROUTER2:
+G0/0 (WAN 2) = 192.168.1.198 /30
+G0/1 (LAN 3) = 192.168.1.129 /26
+
+Subnet masks:
+LAN interfaces: 255.255.255.192
+WAN interfaces: 255.255.255.252
+
+
+====================================================
+STEP 4 - CONFIGURE ROUTER0
+====================================================
+
+enable
+configure terminal
+hostname Router0
+
+interface gigabitEthernet 0/0
+ip address 192.168.1.1 255.255.255.192
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 192.168.1.193 255.255.255.252
+no shutdown
+exit
+
+end
+write memory
+
+
+====================================================
+STEP 5 - CONFIGURE ROUTER1
+====================================================
+
+enable
+configure terminal
+hostname Router1
+
+interface gigabitEthernet 0/0
+ip address 192.168.1.194 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 192.168.1.197 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 192.168.1.65 255.255.255.192
+no shutdown
+exit
+
+end
+write memory
+
+
+====================================================
+STEP 6 - CONFIGURE ROUTER2
+====================================================
+
+enable
+configure terminal
+hostname Router2
+
+interface gigabitEthernet 0/0
+ip address 192.168.1.198 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 192.168.1.129 255.255.255.192
+no shutdown
+exit
+
+end
+write memory
+
+
+====================================================
+STEP 7 - CONFIGURE THE 6 PCs
+====================================================
+
+For every PC:
+Click PC > Desktop > IP Configuration > Static.
+
+LAN 1 - Switch0 - Default gateway 192.168.1.1
+PC0:
+IP address:       192.168.1.2
+Subnet mask:      255.255.255.192
+Default gateway:  192.168.1.1
+
+PC1:
+IP address:       192.168.1.3
+Subnet mask:      255.255.255.192
+Default gateway:  192.168.1.1
+
+
+LAN 2 - Switch1 - Default gateway 192.168.1.65
+PC2:
+IP address:       192.168.1.66
+Subnet mask:      255.255.255.192
+Default gateway:  192.168.1.65
+
+PC3:
+IP address:       192.168.1.67
+Subnet mask:      255.255.255.192
+Default gateway:  192.168.1.65
+
+
+LAN 3 - Switch2 - Default gateway 192.168.1.129
+PC4:
+IP address:       192.168.1.130
+Subnet mask:      255.255.255.192
+Default gateway:  192.168.1.129
+
+PC5:
+IP address:       192.168.1.131
+Subnet mask:      255.255.255.192
+Default gateway:  192.168.1.129
+
+
+====================================================
+STEP 8 - VERIFY INTERFACES
+====================================================
+
+Run on each router:
+
+enable
+show ip interface brief
+
+Check that all connected interfaces show:
+Status: up
+Protocol: up
+
+If an interface is administratively down:
+
+configure terminal
+interface gigabitEthernet INTERFACE_NUMBER
+no shutdown
+end
+
+Replace INTERFACE_NUMBER with the correct interface, e.g. 0/0.
+
+
+====================================================
+STEP 9 - ENABLE ROUTING BETWEEN THE THREE LANs
+====================================================
+
+IMPORTANT:
+Subnetting assigns different network addresses and masks. It does not by
+itself teach routers how to reach remote LANs.
+
+Your practical's theory says OSPF can be used for routing between subnets.
+The following OSPF configuration is included so that PCs on different LANs
+can communicate. It is a routing step added to the subnetting/addressing
+exercise.
+
+ROUTER0:
+enable
+configure terminal
+router ospf 1
+network 192.168.1.0 0.0.0.63 area 0
+network 192.168.1.192 0.0.0.3 area 0
+end
+write memory
+
+ROUTER1:
+enable
+configure terminal
+router ospf 1
+network 192.168.1.192 0.0.0.3 area 0
+network 192.168.1.196 0.0.0.3 area 0
+network 192.168.1.64 0.0.0.63 area 0
+end
+write memory
+
+ROUTER2:
+enable
+configure terminal
+router ospf 1
+network 192.168.1.196 0.0.0.3 area 0
+network 192.168.1.128 0.0.0.63 area 0
+end
+write memory
+
+
+====================================================
+STEP 10 - VERIFY ROUTING
+====================================================
+
+On each router:
+
+show ip ospf neighbor
+show ip route
+show ip interface brief
+
+Expected OSPF neighbors:
+Router0: Router1
+Router1: Router0 and Router2
+Router2: Router1
+
+In the routing table:
+C = directly connected
+L = local interface
+O = learned through OSPF
+
+
+====================================================
+STEP 11 - TEST CONNECTIVITY
+====================================================
+
+First test each PC's local gateway.
+
+From PC0:
+ping 192.168.1.1
+
+From PC2:
+ping 192.168.1.65
+
+From PC4:
+ping 192.168.1.129
+
+Then test communication between LANs.
+
+From PC0:
+ping 192.168.1.66
+ping 192.168.1.130
+
+From PC5:
+ping 192.168.1.2
+
+A successful reply confirms communication between the subnets.
+
+If the first ping times out, repeat it once after ARP resolution.
+
+
+====================================================
+IMPORTANT COMMANDS TO REMEMBER
+====================================================
+
+Router interface configuration:
+enable
+configure terminal
+interface gigabitEthernet 0/0
+ip address IP_ADDRESS SUBNET_MASK
+no shutdown
+exit
+
+OSPF routing (if required for inter-LAN communication):
+router ospf 1
+network NETWORK_ADDRESS WILDCARD_MASK area 0
+
+Verification:
+show ip interface brief
+show ip route
+show ip ospf neighbor
+ping DESTINATION_IP
+
+====================================================
+IMPORTANT NOTES
+====================================================
+
+1. This file uses the exact VLSM subnet blocks described in Experiment 15
+   of the supplied lab document.
+2. Three LANs use /26; two point-to-point router links use /30.
+3. The screenshot shows three routers in a line, each connected to one LAN.
+4. The interface mapping is a suggested mapping because port labels are
+   not visible in the screenshot. Match commands to the actual cable ports.
+5. The supplied practical describes OSPF as a way to route between subnets.
+   OSPF commands above are included to make end-to-end PC ping tests work.
+6. If your instructor asks only to demonstrate subnet calculation and
+   local LAN addressing, the OSPF section may not be required.
+7. Save your Packet Tracer project after successful testing.
+
+END OF SUBNETTING PRACTICAL
